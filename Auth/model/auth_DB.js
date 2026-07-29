@@ -1,0 +1,17 @@
+const mongoose = require("mongoose") ;
+
+const Auth = new mongoose.Schema({
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+    },
+    password: {
+        type: String,
+        required: [true , "Passowrd must be 8 characters"],
+    }
+});
+
+const Auth_model = mongoose.model("Auth" , Auth) ;
+
+module.exports = Auth_model ;
