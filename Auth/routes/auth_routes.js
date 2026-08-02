@@ -6,14 +6,16 @@ const router = express.Router() ;
 //signup
 router.post("/register" , auth_controller.register) ;
 
+//email verifiction
 router.post("/verify_email" , auth_controller.verify_email) ;
 
-//authentication
+//login
 router.post("/login" , auth_controller.login) ;
 
-//refreshtoken
+//token rotation
 router.post("/refresh" , auth_controller.refreshToken) ;
 
+//logout
 router.post("/logout" , auth_controller.logOut) ;
 
 

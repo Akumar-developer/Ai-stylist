@@ -23,7 +23,6 @@ const register = async (req,res) => {
             })
         }
 
-        // const hashPassword = await bcrypt.hash(password , 10) ;
 
         const newUser = await Auth_DB.create({
             username,
@@ -106,10 +105,6 @@ const login = async(req,res) =>{
     try {
             const {email,password} = req.body;
 
-
-    // const hashPassword = await bcrypt.hash(password , 10) ;
-    // console.log(hashPassword) ;
-
     const isUserVerified = await Auth_DB.findOne({
         email,
         password,
@@ -130,8 +125,6 @@ const login = async(req,res) =>{
             expiresIn: '3d'
     });
 
-    
-    // const refreshTokenHash = await bcrypt.hash(refreshToken , salt);
 
     const session = await sessionModel.create({
         user:isUserVerified._id,
@@ -169,27 +162,6 @@ const login = async(req,res) =>{
     
 }
 
-const get_me = async (req,res) => {
-    
-    const token = req.headers.authorization?.split(" ")[1] ;
-
-    if(!token) {
-        res.status(500).json({
-            message: "Unauthorized User"
-        })
-    }
-
-    const decoded = jwt.verify(token , config.config.JWT_SECRET) ;
-    const user = await Auth_DB.findById(decoded.id) ;
-
-    console.log(decoded) ;
-    res.status(200).json({
-        user:{
-            email: user.email,
-        }
-    })
-}
-
 const refreshToken = async (req,res) =>{
     try{
         const token = req.cookies.refreshToken ;
@@ -202,8 +174,6 @@ const refreshToken = async (req,res) =>{
 
         const decoded = jwt.verify(token , config.config.JWT_SECRET) ;
 
-        // bcrypt hashes are salted (random), so re-hashing the token will NEVER
-        // equal the stored hash. Query the user's active sessions and compare.
         const sessions = await sessionModel.find({
             user: decoded.id,
             revoked: false
@@ -211,8 +181,7 @@ const refreshToken = async (req,res) =>{
 
         let session = null ;
         for (const s of sessions) {
-            const isMatch = await bcrypt.compare(token, s.refreshToken) ;
-            if (isMatch) {
+            if (token === s.refreshToken) {
                 session = s ;
                 break ;
             }
@@ -237,7 +206,6 @@ const refreshToken = async (req,res) =>{
             expiresIn: '3d'
         });
 
-        // const newrefreshTokenHash = await bcrypt.hash(newrefreshToken, 10) ;
         session.refreshToken = newrefreshToken ;
         await session.save() ;
 
@@ -273,7 +241,6 @@ const logOut = async(req,res) => {
         })
     }
 
-    // const refreshTokenHash = await bcrypt.hash(refreshToken,10) ;
 
     const session = await sessionModel.findOne({
         refreshToken: refreshToken,
@@ -296,4 +263,4 @@ const logOut = async(req,res) => {
 
 }
 
-module.exports = {register,verify_email,login,refreshToken,logOut} ; 
+module.exports = {register, verify_email, login, refreshToken, logOut} ; 
