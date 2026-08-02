@@ -4,6 +4,7 @@ const Auth = new mongoose.Schema({
     username:{
         type: String,
         required: true,
+        unique: true,
     },
     email: {
         type: String,
@@ -13,8 +14,7 @@ const Auth = new mongoose.Schema({
     password: {
         type: String,
         required: [true , "Passowrd must be 8 characters"],
-    }
-},{
+    },
     verified:{
         type: Boolean,
         default: false

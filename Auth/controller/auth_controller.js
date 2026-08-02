@@ -23,20 +23,25 @@ const register = async (req,res) => {
             })
         }
 
+        const hashedPassword = await bcrypt.hash(password, salt);
 
         const newUser = await Auth_DB.create({
             username,
             email , 
-            password,
+            password: hashedPassword,
         });
 
         const otp = await generateOTP() ;
         const html = await getOtpHTML(otp) ;
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+        const hashedOTP = await bcrypt.hash(otp, salt);
 
         await otpModel.create({
             email,
             user: newUser._id,
-            otp
+            otp: hashedOTP,
+            expiresAt
         });
 
         await sendEmail(
@@ -60,7 +65,7 @@ const register = async (req,res) => {
     } catch (error) {
         console.log(error) ;
         res.status(500).json({
-            message: error
+            message: "Internal server error"
         })
         
     }
@@ -73,7 +78,7 @@ const verify_email = async (req,res) =>{
 
         const otpDoc = await otpModel.findOne({
             email,
-            otp
+            expiresAt: { $gt: new Date() }
         });
 
         if(!otpDoc){
@@ -81,6 +86,13 @@ const verify_email = async (req,res) =>{
                 message: "Invalid OTP"
             })
         }
+
+        const isValidOTP = await bcrypt.compare(otp , otpDoc.otp) ;
+        if (!isValidOTP) {
+            return res.status(400).json({
+            message: "Invalid OTP"
+        });
+}
 
         const user = await Auth_DB.findByIdAndUpdate(otpDoc.user , {
             verified: true
@@ -103,41 +115,51 @@ const verify_email = async (req,res) =>{
 
 const login = async(req,res) =>{
     try {
-            const {email,password} = req.body;
+        const {email,password} = req.body;
 
-    const isUserVerified = await Auth_DB.findOne({
-        email,
-        password,
-    },{
-        verified: true
+    const isUser = await Auth_DB.findOne({
+        email
     });
 
 
-    if(!isUserVerified) {
+    if(!isUser) {
         return res.status(400).json({
-            message : "User not verified"
+            message : "Invalid email "
+        })
+    }
+
+    if(! isUser.verified) {
+        return res.status(400).json({
+            message : "email not verified "
+        })
+    }
+
+    const isPassword = await bcrypt.compare( password, isUser.password);
+
+    if(!isPassword) {
+        return res.status(400).json({
+            message : "Invalid password "
         })
     }
 
     const refreshToken = await jwt.sign({
-        id: isUserVerified._id,
+        id: isUser._id,
         }, config.config.JWT_SECRET, {
             expiresIn: '3d'
     });
 
+    const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
 
     const session = await sessionModel.create({
-        user:isUserVerified._id,
-        refreshToken: refreshToken,
+        user:isUser._id,
+        refreshToken: hashedRefreshToken,
         ip: req.ip,
         userAgent: req.headers["user-agent"],
     });
-    console.log(req.headers["user-agent"]);
-    console.log(session);
 
     const accessToken = jwt.sign({
-            id: isUserVerified._id,
-            session:session._id
+            id: isUser._id,
+            sessionID :session._id
         }, config.config.JWT_SECRET, {
             expiresIn: '15m'
     });
@@ -156,7 +178,7 @@ const login = async(req,res) =>{
 
     } catch (error) {
         res.status(500).json({
-            message: error
+            message: "Internal server error"
         })
     }
     
@@ -181,11 +203,16 @@ const refreshToken = async (req,res) =>{
 
         let session = null ;
         for (const s of sessions) {
-            if (token === s.refreshToken) {
-                session = s ;
-                break ;
-            }
+        const isValid = await bcrypt.compare(
+            token,
+            s.refreshToken
+        );
+
+        if (isValid) {
+            session = s;
+            break;
         }
+}
 
         if(!session) {
             return res.status(401).json({
@@ -206,7 +233,7 @@ const refreshToken = async (req,res) =>{
             expiresIn: '3d'
         });
 
-        session.refreshToken = newrefreshToken ;
+        session.refreshToken = await bcrypt.hash(newrefreshToken,salt) ;
         await session.save() ;
 
         res.cookie("refreshToken" , newrefreshToken , {
@@ -234,18 +261,34 @@ const refreshToken = async (req,res) =>{
 }
 
 const logOut = async(req,res) => {
+
     const refreshToken = req.cookies.refreshToken ;
+
     if(!refreshToken) {
-        res.status(400).json({
+        return res.status(400).json({
             messgae: "Refresh Token is not found"
         })
     }
+    
+    const decode = jwt.verify(refreshToken,config.config.JWT_SECRET) ;
 
-
-    const session = await sessionModel.findOne({
-        refreshToken: refreshToken,
+    const sessions = await sessionModel.find({
+        user: decode.id,
         revoked: false
     });
+
+    let session = null ;
+    for (const s of sessions) {
+        const isValid = await bcrypt.compare(
+            refreshToken,
+            s.refreshToken
+        );
+
+        if (isValid) {
+            session = s;
+            break;
+        }
+    }
 
     if(!session) {
         return res.status(400).json({
@@ -256,7 +299,11 @@ const logOut = async(req,res) => {
     session.revoked= true ;
     await session.save() ;
 
-    res.clearCookie("refreshToken") ;
+    res.clearCookie("refreshToken",{
+        httpOnly: true,
+        secure: true,
+        sameSite: "strict"
+    });
     res.status(200).json({
         message: "User logout successfully"
     })

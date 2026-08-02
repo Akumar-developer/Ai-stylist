@@ -7,11 +7,15 @@ const OTPModel = new mongoose.Schema({
     },
     user:{
         type: mongoose.Schema.Types.ObjectId,
-        ref: "user",
+        ref: "Auth",
         required: [true,"User is required"]
     },
     otp:{
         type: String,
+        required: true
+    },
+    expiresAt: {
+        type: Date,
         required: true
     }
 },{
