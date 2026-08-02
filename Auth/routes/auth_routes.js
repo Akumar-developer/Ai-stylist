@@ -9,10 +9,12 @@ router.post("/register" , auth_controller.register) ;
 router.post("/verify_email" , auth_controller.verify_email) ;
 
 //authentication
-router.get("/get_me" , auth_controller.get_me) ;
+router.post("/login" , auth_controller.login) ;
 
 //refreshtoken
 router.post("/refresh" , auth_controller.refreshToken) ;
+
+router.post("/logout" , auth_controller.logOut) ;
 
 
 module.exports = router ;
