@@ -3,8 +3,10 @@ const User_profile = require('../model/User_profileDB') ;
 
 const register = async (req,res) => {
     try {
-        const {username ,gender, age , height, bodyShape, skinTone} = req.body ;
-        const user = await User_profile.findOne({username}) ;
+        const {gender, age , height, bodyShape, skinTone} = req.body ;
+        console.log(gender) ;
+        const userId = req.headers["x-user-id"];
+        const user = await User_profile.findOne({username: userID}) ;
 
         if(user) {
             res.status(400).json({
@@ -12,7 +14,9 @@ const register = async (req,res) => {
             })
         }
 
-        const newUser = new User_profile({username ,gender, age , height, bodyShape, skinTone}) ;
+        const newUser = new User_profile({
+            username: userId ,
+            gender, age , height, bodyShape, skinTone}) ;
         await newUser.save() ;
         res.send(newUser) ;
 

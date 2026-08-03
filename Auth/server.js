@@ -6,7 +6,7 @@ dotenv.config() ;
 const server = http.createServer(app) ;
 
 
-port = 3002 | process.env.PORT ;
+port = 3001 | process.env.PORT ;
 
 server.listen(port , ()=>{
     console.log(`User-Auth server is running on ${port} `)

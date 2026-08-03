@@ -2,8 +2,7 @@ const mongoose =  require("mongoose") ;
 
 const Profile = new mongoose.Schema({
     username: {
-        type: String,
-        required: true,
+        type: mongoose.Schema.Types.ObjectId,
         unique: true,
     },
     gender:{
