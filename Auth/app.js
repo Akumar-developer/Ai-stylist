@@ -1,3 +1,4 @@
+const path = require("path") ;
 const express = require("express") ;
 const connectDB = require('./DB/connectDB') ;
 const dotenv = require('dotenv') ;
@@ -14,7 +15,16 @@ app.use(express.json()) ;
 app.use(express.urlencoded({extended: true})) ;
 app.use(cookie_parser()) ;
 
+// EJS view engine setup
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
 app.use('/auth' , auth_routes) ;
+
+// Serve the auth page
+app.get('/auth', (req, res) => {
+    res.render('index');
+});
 
 
 module.exports = app ;

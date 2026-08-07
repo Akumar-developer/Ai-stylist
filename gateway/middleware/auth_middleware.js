@@ -10,10 +10,7 @@ const authmiddleware = async(req,res,next) =>{
     }
 
     try {
-        console.log(token) ;
-        console.log(config.config.JWT_SECRET) ;
         const decode = await jwt.verify(token,config.config.JWT_SECRET);
-        console.log(decode) ;
         req.user = decode ;
         req.headers["x-user-id"] = req.user.id;
         next();

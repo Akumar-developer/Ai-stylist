@@ -6,7 +6,7 @@ dotenv.config() ;
 const server = http.createServer(app) ;
 
 
-port = 3002 | process.env.PORT ;
+port = 3002 || process.env.PORT ;
 
 server.listen(port , ()=>{
     console.log(`User server is running on ${port} `)

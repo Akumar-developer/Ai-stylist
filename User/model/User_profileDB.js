@@ -4,6 +4,11 @@ const Profile = new mongoose.Schema({
     username: {
         type: mongoose.Schema.Types.ObjectId,
         unique: true,
+        required: true,
+    },
+    name: {
+        type: String,
+        required: true,
     },
     gender:{
         type: String, 

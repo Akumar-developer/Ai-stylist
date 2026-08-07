@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>StylistAI — My Profile</title>
+    <style>
+        :root {
+            --grad-1: #667eea;
+            --grad-2: #764ba2;
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --text: #2d3748;
+            --muted: #8892a6;
+            --border: #e2e8f0;
+            --success: #38a169;
+            --error: #e53e3e;
+            --info: #3182ce;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* ---- Header ---- */
+        .header {
+            background: var(--card);
+            border-radius: 18px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .header-top {
+            background: linear-gradient(135deg, var(--grad-1) 0%, var(--grad-2) 100%);
+            padding: 26px 28px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-top .logo {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .header-top .logo span { color: #ffd97a; }
+
+        .welcome {
+            margin-top: 6px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .logout-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+        /* ---- Card ---- */
+        .card {
+            background: var(--card);
+            border-radius: 18px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            background: #fafbfc;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .card-body { padding: 24px; }
+
+        /* ---- Message ---- */
+        .message {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+        .message.show { display: block; }
+        .message.success { background: #f0fff4; color: var(--success); border: 1px solid #c6f6d5; }
+        .message.error { background: #fff5f5; color: var(--error); border: 1px solid #fed7d7; }
+        .message.info { background: #ebf8ff; color: var(--info); border: 1px solid #bee3f8; }
+
+        /* ---- Profile display ---- */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .profile-item {
+            background: #f7f9fc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .profile-item .label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .profile-item .value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .card-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* ---- Fields ---- */
+        .field { margin-bottom: 18px; }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            color: var(--text);
+            background: #fdfdfe;
+            transition: border 0.2s ease, box-shadow 0.2s ease;
+            outline: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--grad-1);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, var(--grad-1) 0%, var(--grad-2) 100%);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4); }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+        .btn-secondary {
+            background: #fff;
+            color: var(--grad-1);
+            border: 1px solid var(--grad-1);
+        }
+        .btn-secondary:hover { box-shadow: none; background: #f5f7ff; }
+
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 8px;
+        }
+        .btn.loading .spinner { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hidden { display: none; }
+
+        .auth-prompt {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .auth-prompt .emoji { font-size: 48px; }
+        .auth-prompt h2 { margin: 12px 0 8px; color: var(--text); }
+        .auth-prompt p { color: var(--muted); margin-bottom: 20px; }
+
+        @media (max-width: 520px) {
+            .profile-grid, .row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <div>
+                    <div class="logo">Stylist<span>AI</span></div>
+                    <div class="welcome" id="welcomeText">Welcome!</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+
+        <!-- NOT LOGGED IN -->
+        <div class="card">
+            <div class="card-body">
+                <div class="auth-prompt" id="authPrompt">
+                    <div class="emoji">🔐</div>
+                    <h2>You're not logged in</h2>
+                    <p>Please log in first to view and manage your styling profile.</p>
+                    <a href="/auth" class="btn">Go to Login</a>
+                </div>
+
+                <!-- VIEW PROFILE -->
+                <div class="hidden" id="profileView">
+                    <div class="message" id="message"></div>
+                    <div id="profileContent"></div>
+                    <div class="card-actions">
+                        <button class="btn" id="editBtn">✏️ Edit Profile</button>
+                        <button class="btn btn-secondary" id="refreshBtn">🔄 Refresh</button>
+                    </div>
+                </div>
+
+                <!-- EDIT / CREATE PROFILE -->
+                <div class="hidden" id="formView">
+                    <div class="message" id="formMessage"></div>
+                    <form id="profileForm" autocomplete="off">
+                        <div class="field">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" placeholder="e.g. John Doe" required />
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="gender">Gender</label>
+                                <select id="gender" required>
+                                    <option value="">Select gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="age">Age</label>
+                                <input type="number" id="age" placeholder="e.g. 25" min="1" max="120" required />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="field">
+                                <label for="height">Height (cm)</label>
+                                <input type="number" id="height" placeholder="e.g. 175" min="1" required />
+                            </div>
+                            <div class="field">
+                                <label for="bodyShape">Body Shape</label>
+                                <select id="bodyShape" required>
+                                    <option value="">Select shape</option>
+                                    <option value="hourglass">Hourglass</option>
+                                    <option value="pear">Pear</option>
+                                    <option value="apple">Apple</option>
+                                    <option value="rectangle">Rectangle</option>
+                                    <option value="inverted_triangle">Inverted Triangle</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="skinTone">Skin Tone</label>
+                            <select id="skinTone" required>
+                                <option value="">Select skin tone</option>
+                                <option value="fair">Fair</option>
+                                <option value="light">Light</option>
+                                <option value="medium">Medium</option>
+                                <option value="tan">Tan</option>
+                                <option value="deep">Deep</option>
+                            </select>
+                        </div>
+                        <div class="card-actions">
+                            <button type="submit" class="btn" id="saveBtn">
+                                <span class="spinner"></span>Save Profile
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- Helpers ----------
+        const APIBASE = '/user';
+
+        function getToken() {
+            return localStorage.getItem('accessToken');
+        }
+
+        // Decode JWT payload to get the user id (the auth service stores user id inside the token)
+        function getUserIdFromToken() {
+            const token = getToken();
+            if (!token) return null;
+            try {
+                const payload = token.split('.')[1];
+                const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+                return decoded.id || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function showMessage(el, text, type) {
+            el.textContent = text;
+            el.className = 'message show ' + type;
+        }
+
+        function hideMessage(el) {
+            el.className = 'message';
+        }
+
+        function setLoading(btn, loading) {
+            btn.disabled = loading;
+            btn.classList.toggle('loading', loading);
+        }
+
+        async function api(path, options = {}) {
+            const userId = getUserIdFromToken();
+            const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+            if (userId) headers['x-user-id'] = userId;
+
+            const res = await fetch(APIBASE + path, { ...options, headers });
+            const data = await res.json().catch(() => ({}));
+            return { ok: res.ok, data };
+        }
+
+        // ---------- State ----------
+        const authPrompt = document.getElementById('authPrompt');
+        const profileView = document.getElementById('profileView');
+        const formView = document.getElementById('formView');
+        const message = document.getElementById('message');
+        const profileContent = document.getElementById('profileContent');
+        const welcomeText = document.getElementById('welcomeText');
+
+        // ---------- View switching ----------
+        function showProfile() {
+            authPrompt.classList.add('hidden');
+            formView.classList.add('hidden');
+            profileView.classList.remove('hidden');
+        }
+
+        function showForm() {
+            hideMessage(message);
+            authPrompt.classList.add('hidden');
+            profileView.classList.add('hidden');
+            formView.classList.remove('hidden');
+        }
+
+        function showPrompt() {
+            authPrompt.classList.remove('hidden');
+            profileView.classList.add('hidden');
+            formView.classList.add('hidden');
+        }
+
+        // ---------- Render profile ----------
+        function renderProfile(user) {
+            const name = user.name || '—';
+            welcomeText.textContent = `Welcome, ${name}!`;
+
+            const gender = user.gender ? user.gender.charAt(0).toUpperCase() + user.gender.slice(1) : '—';
+            const shape = user.bodyShape ? user.bodyShape.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '—';
+            const tone = user.skinTone ? user.skinTone.charAt(0).toUpperCase() + user.skinTone.slice(1) : '—';
+
+            profileContent.innerHTML = `
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <div class="label">Name</div>
+                        <div class="value">${name}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Gender</div>
+                        <div class="value">${gender}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Age</div>
+                        <div class="value">${user.age || '—'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Height</div>
+                        <div class="value">${user.height || '—'} cm</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Body Shape</div>
+                        <div class="value">${shape}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">Skin Tone</div>
+                        <div class="value">${tone}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Exit form and return to profile
+        function exitForm() {
+            if (getUserIdFromToken()) {
+                showProfile();
+                loadProfile();
+            } else {
+                showPrompt();
+            }
+        }
+
+        // ---------- Load profile (GET /user/get-me) ----------
+        async function loadProfile() {
+            hideMessage(message);
+            const { ok, data } = await api('/get-me');
+
+            if (ok) {
+                renderProfile(data);
+                showProfile();
+            } else if (data.message === 'User not found') {
+                welcomeText.textContent = 'Welcome! Let\'s set up your profile.';
+                showMessage(message, 'No profile found yet. Create yours below.', 'info');
+                showForm();
+            } else {
+                showMessage(message, data.message || 'Failed to load profile.', 'error');
+                showProfile();
+            }
+        }
+
+        // ---------- Edit button: prefill form ----------
+        async function openEditForm() {
+            hideMessage(message);
+            const { ok, data } = await api('/get-me');
+            if (ok) {
+                document.getElementById('name').value = data.name || '';
+                document.getElementById('gender').value = data.gender || '';
+                document.getElementById('age').value = data.age || '';
+                document.getElementById('height').value = data.height || '';
+                document.getElementById('bodyShape').value = data.bodyShape || '';
+                document.getElementById('skinTone').value = data.skinTone || '';
+            }
+            showForm();
+        }
+
+        // ---------- Save profile (POST /user/register) ----------
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            const formMsg = document.getElementById('formMessage');
+            setLoading(btn, true);
+            hideMessage(formMsg);
+
+            const payload = {
+                name: document.getElementById('name').value.trim(),
+                gender: document.getElementById('gender').value,
+                age: Number(document.getElementById('age').value),
+                height: Number(document.getElementById('height').value),
+                bodyShape: document.getElementById('bodyShape').value,
+                skinTone: document.getElementById('skinTone').value
+            };
+
+            const { ok, data } = await api('/register', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+
+            setLoading(btn, false);
+
+            if (ok) {
+                showMessage(formMsg, 'Profile saved successfully!', 'success');
+                setTimeout(exitForm, 1000);
+            } else {
+                if (data.message === "Usr already exist!") {
+                    showMessage(formMsg, 'Profile already exists. Viewing it instead.', 'info');
+                    setTimeout(exitForm, 1000);
+                } else {
+                    showMessage(formMsg, data.message || 'Failed to save profile.', 'error');
+                }
+            }
+        });
+
+        // ---------- Logout ----------
+        // Call the auth logout endpoint and clear local storage
+        async function logout() {
+            try {
+                await fetch('/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+            } catch (e) { /* ignore */ }
+            localStorage.removeItem('accessToken');
+            window.location.href = '/auth';
+        }
+
+        // ---------- Wire up buttons ----------
+        document.getElementById('editBtn').addEventListener('click', openEditForm);
+        document.getElementById('refreshBtn').addEventListener('click', loadProfile);
+        document.getElementById('cancelBtn').addEventListener('click', exitForm);
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+
+        // ---------- Init ----------
+        (function init() {
+            if (getUserIdFromToken()) {
+                welcomeText.textContent = 'Welcome!';
+                loadProfile();
+            } else {
+                showPrompt();
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -161,7 +161,7 @@ const login = async(req,res) =>{
             id: isUser._id,
             sessionID :session._id
         }, config.config.JWT_SECRET, {
-            expiresIn: '15m'
+            expiresIn: '1d'
     });
 
     res.cookie("refreshToken" , refreshToken , {
@@ -224,7 +224,7 @@ const refreshToken = async (req,res) =>{
             id: decoded.id,
             sessionID: session._id
         }, config.config.JWT_SECRET, {
-            expiresIn: '15m'
+            expiresIn: '1d'
         });
 
         const newrefreshToken = jwt.sign({

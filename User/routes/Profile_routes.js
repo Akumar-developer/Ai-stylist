@@ -5,6 +5,6 @@ const router = express.Router() ;
 
 router.post("/register" , User_controller.register) ;
 
-// router.get("/get-me" , User_controller);
+router.get("/get-me" , User_controller.getme);
 
 module.exports = router ;

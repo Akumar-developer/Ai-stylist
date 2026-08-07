@@ -3,13 +3,13 @@ const User_profile = require('../model/User_profileDB') ;
 
 const register = async (req,res) => {
     try {
-        const {gender, age , height, bodyShape, skinTone} = req.body ;
-        console.log(gender) ;
         const userId = req.headers["x-user-id"];
-        const user = await User_profile.findOne({username: userID}) ;
+        const {name, gender, age , height, bodyShape, skinTone} = req.body ;
+        const user = await User_profile.findOne({username: userId}) ;
+        console.log(user);
 
         if(user) {
-            res.status(400).json({
+            return res.status(400).json({
                 message: "Usr already exist!"
             })
         }
@@ -21,11 +21,30 @@ const register = async (req,res) => {
         res.send(newUser) ;
 
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             message: error
         })
         
     }
 }
 
-module.exports = {register} ;
+const getme = async (req,res) => {
+    try{
+        const userID = req.headers["x-user-id"] ;
+    
+        const user = await User_profile.findOne({username: userID}) ;
+        if(!user) {
+            return res.status(400).json({
+                message: "User not found"
+            })
+        }
+
+        return res.send(user);
+    }catch(error) {
+        res.status(500).json({
+            messgae : "Internal server error"
+        })
+    }
+}
+
+module.exports = {register , getme} ;
