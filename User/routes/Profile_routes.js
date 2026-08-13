@@ -7,4 +7,6 @@ router.post("/register" , User_controller.register) ;
 
 router.get("/get-me" , User_controller.getme);
 
+router.get("/internal/:userID" , User_controller.getProfileByID);
+
 module.exports = router ;

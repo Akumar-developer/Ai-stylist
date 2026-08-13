@@ -19,11 +19,17 @@ app.use("/profile" , authmiddleware,createProxyMiddleware({
 app.use("/wardrobe" , authmiddleware,createProxyMiddleware({
     target: "http://localhost:3003",
     changeOrigin: true,
+    pathRewrite:{
+        "^/profile": ""
+    }
 }));
 
 app.use("/ai" , authmiddleware,createProxyMiddleware({
     target: "http://localhost:3004",
     changeOrigin: true,
+    pathRewrite:{
+        "^/profile": ""
+    }
 }));
 
 

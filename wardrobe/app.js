@@ -11,6 +11,8 @@ connectDB() ;
 app.use(morgan('dev')) ;
 app.use(express.json()) ;
 app.use(express.urlencoded({extended: true})) ;
-app.use("/wardrobe",);
+app.use("/wardrobe",wardrobe_routes);
+
+
 
 module.exports = app ;

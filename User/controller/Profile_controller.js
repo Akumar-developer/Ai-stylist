@@ -16,7 +16,7 @@ const register = async (req,res) => {
 
         const newUser = new User_profile({
             username: userId ,
-            gender, age , height, bodyShape, skinTone}) ;
+            name , gender, age , height, bodyShape, skinTone}) ;
         await newUser.save() ;
         res.send(newUser) ;
 
@@ -47,4 +47,23 @@ const getme = async (req,res) => {
     }
 }
 
-module.exports = {register , getme} ;
+const getProfileByID = async(req,res) => {
+    try{
+        const userID = req.params ;
+    
+        const user = await User_profile.findOne({username: userID}) ;
+        if(!user) {
+            return res.status(400).json({
+                message: "User not found"
+            })
+        }
+
+        res.send(user);
+    }catch(error) {
+        res.status(500).json({
+            messgae : "Internal server error"
+        })
+    }
+}
+
+module.exports = {register , getme , getProfileByID} ;
