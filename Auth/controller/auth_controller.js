@@ -145,7 +145,7 @@ const login = async(req,res) =>{
     const refreshToken = await jwt.sign({
         id: isUser._id,
         }, config.config.JWT_SECRET, {
-            expiresIn: '3d'
+            expiresIn: '5d'
     });
 
     const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
@@ -161,14 +161,14 @@ const login = async(req,res) =>{
             id: isUser._id,
             sessionID :session._id
         }, config.config.JWT_SECRET, {
-            expiresIn: '1d'
+            expiresIn: '3d'
     });
 
     res.cookie("refreshToken" , refreshToken , {
         httpOnly: true,
         secure: false,
         sameSite: "strict",
-        maxAge: 3*24*60*60*1000,
+        maxAge: 5*24*60*60*1000,
     });
 
     res.status(200).json({
@@ -224,13 +224,13 @@ const refreshToken = async (req,res) =>{
             id: decoded.id,
             sessionID: session._id
         }, config.config.JWT_SECRET, {
-            expiresIn: '1d'
+            expiresIn: '3d'
         });
 
         const newrefreshToken = jwt.sign({
             id: decoded.id
         }, config.config.JWT_SECRET, {
-            expiresIn: '3d'
+            expiresIn: '5d'
         });
 
         session.refreshToken = await bcrypt.hash(newrefreshToken,salt) ;
@@ -240,7 +240,7 @@ const refreshToken = async (req,res) =>{
             httpOnly: true,
             secure: false,
             sameSite: "strict",
-            maxAge: 3*24*60*60*1000,
+            maxAge: 5*24*60*60*1000,
         });
 
         res.status(200).json({

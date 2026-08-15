@@ -4,45 +4,26 @@ const groq = new Groq({
     apiKey: process.env.GROQ_API_KEY
 });
 
-const generateRecommendation = async ({
-    systemPrompt,
-    userPrompt,
-    context
+
+const generateWithTools = async ({
+    messages,
+    tools
 }) => {
 
-    const response = await groq.chat.completions.create({
+    return await groq.chat.completions.create({
         model: "llama-3.3-70b-versatile",
 
-        messages: [
-            {
-                role: "system",
-                content: systemPrompt
-            },
-            {
-                role: "user",
-                content: `
-User Profile:
-${JSON.stringify(context.profile)}
+        messages,
 
-User Wardrobe:
-${JSON.stringify(context.wardrobe)}
+        tools,
 
-User Request:
-${userPrompt}
-                `
-            }
-        ],
+        tool_choice: "auto",
 
-        temperature: 0.3,
-
-        response_format: {
-            type: "json_object"
-        }
+        temperature: 0.3
     });
-
-    return response.choices[0].message.content;
 };
 
+
 module.exports = {
-    generateRecommendation
+    generateWithTools
 };
